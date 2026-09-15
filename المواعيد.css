@@ -1,0 +1,68 @@
+table{
+   
+    border: 8px;
+    border-radius: 9px;
+    border-style: solid;
+    border-color: rgb(71, 126, 108);
+    height: 500px;
+    width: 900px;
+    margin: 50px auto;
+
+    
+    
+}
+
+ .t2{
+     border: none;
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: rgb(147, 186, 185);
+    text-align: center;
+    
+ }
+ .t3{
+    border: solid 2px;
+    border-color: darkgray;
+    padding-right:10px ;
+    
+ }
+#cap{
+    margin-bottom: 12px;
+    font-size: 50px;
+}
+p{
+    position: relative;
+    text-align: center;
+    margin-top: 20px;
+    color:rgb(71, 126, 108) ;
+    font-size: x-large;
+}
+#on{
+    color: #0e9b50;
+    font-weight: bold;
+}
+#off{color: #e25c5c; font-weight: bold;}
+#n1{color: #ccb72d;
+font-weight: bold;}
+
+/* التنسيقات الخاصة بالشاشات الصغيرة (الهواتف) */
+@media (max-width: 768px) {
+    table {
+        width: 95%;          /* أخذ 95% من عرض شاشة الجوال */
+        height: auto;        /* ترك الارتفاع يتكيف حسب المحتوى */
+        margin: 20px auto;   /* تقليل الهوامش الشاقولية */
+        font-size: 14px;     /* ضبط حجم الخط ليلائم الشاشة */
+    }
+
+    #cap {
+        font-size: 24px;     /* تصغير عنوان الجدول */
+    }
+
+    .t2, .t3 {
+        padding: 8px 5px;    /* تقليل المسافات الداخلية للخلايا */
+    }
+
+    p {
+        font-size: 16px;     /* تصغير خط نص النص المكتوب تحت الجدول */
+    }
+}
