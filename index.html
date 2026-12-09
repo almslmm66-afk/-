@@ -1,48 +1,668 @@
-<html>
-    <head>
-        <title></title> 
-      <link rel="stylesheet" href="المواعيد.css">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
- 
-    <body dir="rtl">
-      <p>برمجة وتصميم مشعل المالكي</p> 
-       <table>
-            <caption id="cap">مواعيد توفر مشعل المالكي</caption>
-    
-        <tr>
-<td class="t2" >الاحد</td>
-<td class="t3" id="n1" >شبه متوفر</td>
-        </tr>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدول المواعيد | مشعل المالكي</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #243252;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
 
-        <tr>
-<td class="t2">الاثنين</td>
-<td class="t3" id="off" >مشغول </td>
-        </tr>
-        <tr> <td class="t2">الثلاثاء</td>
-            <td class="t3" id="off" > مشغول</td>
-           </tr>
-        <tr>
-            <td class="t2">الاربعاء</td>
-            <td class="t3" id="n1" >شبه متوفر</td>
-        </tr>
-        <tr>
-            <td class="t2" >الخميس</td> 
-            <td class="t3" id="on"> متوفر من 4:00 فجرًا الى 10:00 مساءً</td>
-           
-        </tr>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
 
-        <tr>
-            <td class="t2">الجمعة</td>
-            <td class="t3" id="on"> متوفر من 4:00 فجرًا الى 10:00 مساءً</td>
-    
-        </tr>
-        <tr>
-              <td class="t2">السبت</td>
-            <td class="t3" id="on"> متوفر من 4:00 فجرًا الى 10:00 مساءً </td>
-          
-        </tr>
-</table>
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+    }
 
-    </body>
+    .container {
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .owner-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--primary);
+      background-color: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.2rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: block;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* بطاقة العداد التنازلي الرئيسي */
+    .hero-card {
+      background: linear-gradient(145deg, #131c31, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.85rem;
+      margin-bottom: 1.75rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge-upcoming {
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+    }
+
+    .badge-active {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .badge-empty {
+      background-color: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+
+    .hero-title {
+      font-size: 1.45rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .time-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .time-box span {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-card.active-now .time-box span {
+      color: var(--success);
+    }
+
+    .time-box small {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* لوحة المالك */
+    .admin-panel {
+      background-color: var(--card);
+      border: 1px dashed var(--primary);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.75rem;
+      display: none;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .admin-header h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .admin-buttons {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #0b1120;
+    }
+
+    .btn-primary:hover {
+      background-color: #7dd3fc;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #0b1120;
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* قائمة المواعيد للزوار */
+    .section-title {
+      font-size: 1.05rem;
+      margin-bottom: 0.9rem;
+      color: var(--muted);
+    }
+
+    .appointments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .appointment-item {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .appointment-item.is-active {
+      border-color: var(--success);
+    }
+
+    .appointment-item.is-past {
+      opacity: 0.45;
+    }
+
+    .app-info h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .app-info p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .app-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .status-tag {
+      font-size: 0.78rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      background-color: var(--bg);
+      color: var(--muted);
+    }
+
+    .appointment-item.is-active .status-tag {
+      color: var(--success);
+      background-color: rgba(16, 185, 129, 0.12);
+    }
+
+    /* التذييل */
+    footer {
+      max-width: 780px;
+      width: 100%;
+      margin: 2.5rem auto 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .time-box span {
+        font-size: 1.3rem;
+      }
+      .appointment-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .app-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="owner-tag">إعداد وتصميم: مشعل المالكي</span>
+      <h1 onclick="toggleAdmin()">جدول المواعيد</h1>
+      <p>تحديث مباشر للمواعيد القادمة والوقت المتبقي</p>
+    </header>
+
+    <!-- بطاقة العداد التنازلي -->
+    <section id="heroCard" class="hero-card">
+      <span id="heroBadge" class="badge badge-empty">لا توجد مواعيد</span>
+      <h2 id="heroTitle" class="hero-title">لا يوجد موعد قادم حاليًا</h2>
+      <p id="heroMeta" class="hero-meta">سيتم تحديث الجدول فور إضافة مواعيد جديدة</p>
+
+      <div id="countdownGrid" class="countdown-grid" style="display: none;">
+        <div class="time-box">
+          <span id="days">00</span>
+          <small>يوم</small>
+        </div>
+        <div class="time-box">
+          <span id="hours">00</span>
+          <small>ساعة</small>
+        </div>
+        <div class="time-box">
+          <span id="minutes">00</span>
+          <small>دقيقة</small>
+        </div>
+        <div class="time-box">
+          <span id="seconds">00</span>
+          <small>ثانية</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة إدارة المواعيد -->
+    <section id="adminPanel" class="admin-panel">
+      <div class="admin-header">
+        <h2>لوحة التحكم بالمواعيد</h2>
+        <small style="color: var(--muted);">اضغط على «جدول المواعيد» بالأعلى لإغلاق اللوحة</small>
+      </div>
+      <form id="appointmentForm" onsubmit="addAppointment(event)">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="title">عنوان الموعد</label>
+            <input type="text" id="title" placeholder="مثال: جلسة نقاش، معسكر تدريبي، بث مباشر..." required />
+          </div>
+          <div class="form-group">
+            <label for="startDate">تاريخ البداية</label>
+            <input type="date" id="startDate" onchange="syncEndDate()" required />
+          </div>
+          <div class="form-group">
+            <label for="startTime">وقت البداية</label>
+            <input type="time" id="startTime" required />
+          </div>
+          <div class="form-group">
+            <label for="endDate">تاريخ النهاية</label>
+            <input type="date" id="endDate" required />
+          </div>
+          <div class="form-group">
+            <label for="endTime">وقت النهاية</label>
+            <input type="time" id="endTime" required />
+          </div>
+        </div>
+        <div class="admin-buttons">
+          <button type="submit" class="btn btn-primary">+ إضافة موعد</button>
+          <button type="button" id="copyCodeBtn" class="btn btn-success" onclick="copyAppointmentsCode()">نسخ البيانات المحدّثة للنشر</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- قائمة المواعيد المعروضة للعامة -->
+    <h2 class="section-title">المواعيد المجدولة</h2>
+    <div id="appointmentsList" class="appointments-list"></div>
+  </div>
+
+  <footer>
+    <p>© 2026 إعداد وتصميم: مشعل المالكي</p>
+  </footer>
+
+  <script>
+    // =========================================================
+    // قائمة المواعيد العامة (استبدلها بالكود المنسوخ عند التحديث)
+    // =========================================================
+    let appointments = [
+      {
+        id: "1",
+        title: "موعد تجريبي - مراجعة المشروع",
+        startDate: "2026-12-10",
+        startTime: "16:00",
+        endDate: "2026-12-10",
+        endTime: "17:30"
+      }
+    ];
+    // =========================================================
+
+    let isAdminOpen = false;
+
+    function toggleAdmin() {
+      isAdminOpen = !isAdminOpen;
+      const panel = document.getElementById("adminPanel");
+      panel.style.display = isAdminOpen ? "block" : "none";
+      renderList();
+    }
+
+    function syncEndDate() {
+      const startDateInput = document.getElementById("startDate");
+      const endDateInput = document.getElementById("endDate");
+      if (!endDateInput.value || endDateInput.value < startDateInput.value) {
+        endDateInput.value = startDateInput.value;
+      }
+    }
+
+    function sortAppointments() {
+      appointments.sort(
+        (a, b) => new Date(`${a.startDate}T${a.startTime}`) - new Date(`${b.startDate}T${b.startTime}`)
+      );
+    }
+
+    function addAppointment(e) {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const startDate = document.getElementById("startDate").value;
+      const startTime = document.getElementById("startTime").value;
+      const endDate = document.getElementById("endDate").value;
+      const endTime = document.getElementById("endTime").value;
+
+      const startFull = new Date(`${startDate}T${startTime}`);
+      const endFull = new Date(`${endDate}T${endTime}`);
+
+      if (endFull <= startFull) {
+        alert("تاريخ ووقت النهاية يجب أن يكونا بعد تاريخ ووقت البداية.");
+        return;
+      }
+
+      appointments.push({
+        id: Date.now().toString(),
+        title,
+        startDate,
+        startTime,
+        endDate,
+        endTime
+      });
+
+      document.getElementById("appointmentForm").reset();
+      sortAppointments();
+      renderList();
+      updateCountdown();
+    }
+
+    function deleteAppointment(id) {
+      appointments = appointments.filter((item) => item.id !== id);
+      renderList();
+      updateCountdown();
+    }
+
+    function copyAppointmentsCode() {
+      sortAppointments();
+      const copyCodeBtn = document.getElementById("copyCodeBtn");
+      const codeSnippet = `let appointments = ${JSON.stringify(appointments, null, 2)};`;
+
+      const onSuccess = () => {
+        const originalText = copyCodeBtn.textContent;
+        copyCodeBtn.textContent = "تم النسخ! الصقه مكان let appointments";
+        setTimeout(() => (copyCodeBtn.textContent = originalText), 3000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeSnippet).then(onSuccess).catch(() => fallbackCopy(codeSnippet, onSuccess));
+      } else {
+        fallbackCopy(codeSnippet, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        callback();
+      } catch (err) {
+        alert("تعذر النسخ التلقائي، انسخ النص يدويًا.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function formatTime12(time24) {
+      const [h, m] = time24.split(":");
+      const hour = parseInt(h, 10);
+      const suffix = hour >= 12 ? "م" : "ص";
+      const hour12 = hour % 12 || 12;
+      return `${hour12}:${m} ${suffix}`;
+    }
+
+    function formatRangeText(app) {
+      if (app.startDate === app.endDate) {
+        return `التاريخ: ${app.startDate} | من ${formatTime12(app.startTime)} إلى ${formatTime12(app.endTime)}`;
+      }
+      return `من ${app.startDate} (${formatTime12(app.startTime)}) إلى ${app.endDate} (${formatTime12(app.endTime)})`;
+    }
+
+    function renderList() {
+      sortAppointments();
+      const now = new Date();
+      const appointmentsList = document.getElementById("appointmentsList");
+      appointmentsList.innerHTML = "";
+
+      if (appointments.length === 0) {
+        appointmentsList.innerHTML = `<p style="color: var(--muted); text-align: center; padding: 1rem;">لا توجد مواعيد مسجلة حاليًا.</p>`;
+        return;
+      }
+
+      appointments.forEach((app) => {
+        const startObj = new Date(`${app.startDate}T${app.startTime}`);
+        const endObj = new Date(`${app.endDate}T${app.endTime}`);
+
+        let statusText = "قادم";
+        let itemClass = "";
+
+        if (now >= startObj && now < endObj) {
+          statusText = "جارٍ الآن";
+          itemClass = "is-active";
+        } else if (now >= endObj) {
+          statusText = "منتهي";
+          itemClass = "is-past";
+        }
+
+        const deleteButtonHTML = isAdminOpen
+          ? `<button type="button" class="btn btn-danger" onclick="deleteAppointment('${app.id}')">حذف</button>`
+          : "";
+
+        const div = document.createElement("div");
+        div.className = `appointment-item ${itemClass}`;
+        div.innerHTML = `
+          <div class="app-info">
+            <h3>${app.title}</h3>
+            <p>${formatRangeText(app)}</p>
+          </div>
+          <div class="app-actions">
+            <span class="status-tag">${statusText}</span>
+            ${deleteButtonHTML}
+          </div>
+        `;
+        appointmentsList.appendChild(div);
+      });
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const heroCard = document.getElementById("heroCard");
+      const heroBadge = document.getElementById("heroBadge");
+      const heroTitle = document.getElementById("heroTitle");
+      const heroMeta = document.getElementById("heroMeta");
+      const countdownGrid = document.getElementById("countdownGrid");
+
+      const activeApp = appointments.find((app) => {
+        const start = new Date(`${app.startDate}T${app.startTime}`);
+        const end = new Date(`${app.endDate}T${app.endTime}`);
+        return now >= start && now < end;
+      });
+
+      const nextApp = appointments.find(
+        (app) => new Date(`${app.startDate}T${app.startTime}`) > now
+      );
+
+      let targetDate = null;
+
+      if (activeApp) {
+        heroCard.classList.add("active-now");
+        heroBadge.className = "badge badge-active";
+        heroBadge.textContent = "موعد جارٍ الآن — المتبقي حتى ينتهي";
+        heroTitle.textContent = activeApp.title;
+        heroMeta.textContent = activeApp.startDate === activeApp.endDate
+          ? `ينتهي اليوم الساعة ${formatTime12(activeApp.endTime)}`
+          : `ينتهي بتاريخ ${activeApp.endDate} الساعة ${formatTime12(activeApp.endTime)}`;
+        targetDate = new Date(`${activeApp.endDate}T${activeApp.endTime}`);
+      } else if (nextApp) {
+        heroCard.classList.remove("active-now");
+        heroBadge.className = "badge badge-upcoming";
+        heroBadge.textContent = "الموعد القادم — المتبقي حتى يبدأ";
+        heroTitle.textContent = nextApp.title;
+        heroMeta.textContent = formatRangeText(nextApp);
+        targetDate = new Date(`${nextApp.startDate}T${nextApp.startTime}`);
+      } else {
+        heroCard.classList.remove("active-now");
+        heroBadge.className = "badge badge-empty";
+        heroBadge.textContent = "لا توجد مواعيد قادمة";
+        heroTitle.textContent = "لا يوجد موعد قادم حاليًا";
+        heroMeta.textContent = "سيتم عرض المواعيد الجديدة هنا فور إضافتها";
+        countdownGrid.style.display = "none";
+        return;
+      }
+
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        renderList();
+        return;
+      }
+
+      countdownGrid.style.display = "grid";
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / 1000 / 60) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("days").textContent = String(d).padStart(2, "0");
+      document.getElementById("hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(s).padStart(2, "0");
+    }
+
+    renderList();
+    updateCountdown();
+    setInterval(() => {
+      updateCountdown();
+      if (new Date().getSeconds() === 0) renderList();
+    }, 1000);
+  </script>
+</body>
 </html>
