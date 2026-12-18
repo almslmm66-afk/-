@@ -1,0 +1,910 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي تجريبي بايثون | إعداد وتصميم مشعل المالكي</title>
+    <!-- تحميل خطوط Cairo و Fira Code من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        code: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        pythonBlue: {
+                            DEFAULT: '#3776AB',
+                            dark: '#1f4566',
+                            light: '#5a9fd4',
+                        },
+                        pythonYellow: {
+                            DEFAULT: '#FFD43B',
+                            dark: '#e0b624',
+                            light: '#ffe873',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 55%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        code {
+            font-family: 'Fira Code', monospace;
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+            background-color: rgba(15, 23, 42, 0.9);
+            color: #FFD43B;
+            padding: 0.1rem 0.45rem;
+            border-radius: 0.375rem;
+            font-size: 0.9em;
+            border: 1px solid rgba(255, 212, 59, 0.25);
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- الحاوية الرئيسية للاختبار -->
+    <main class="w-full max-w-3xl bg-slate-800/85 backdrop-blur-xl border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-auto">
+
+        <!-- الترويسة العلوية (الهيدر) -->
+        <header class="bg-slate-900/95 border-b border-slate-700/80 px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+                <!-- أيقونة بايثون -->
+                <div class="w-11 h-11 rounded-xl bg-slate-800 flex items-center justify-center border border-pythonYellow/40 shadow-inner shrink-0">
+                    <svg class="w-7 h-7" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="#3776AB" d="M54.5,11.3c-16.6,0-15.6,7.2-15.6,7.2v7.5h15.9v2.3H31.8c0,0-10.7-1.2-10.7,15.6c0,16.8,9.4,16.2,9.4,16.2h5.6v-7.8c0,0-0.3-9.4,9.2-9.4h15.8c0,0,8.9,0.1,8.9-8.6V19.9C70,19.9,71.4,11.3,54.5,11.3z M45.6,17.2c1.6,0,2.9,1.3,2.9,2.9c0,1.6-1.3,2.9-2.9,2.9c-1.6,0-2.9-1.3-2.9-2.9C42.7,18.5,44,17.2,45.6,17.2z"/>
+                        <path fill="#FFD43B" d="M55.5,98.7c16.6,0,15.6-7.2,15.6-7.2v-7.5H55.2v-2.3h23c0,0,10.7,1.2,10.7-15.6c0-16.8-9.4-16.2-9.4-16.2h-5.6v7.8c0,0,0.3,9.4-9.2,9.4H48.9c0,0-8.9-0.1-8.9,8.6v14.4C40,90.1,38.6,98.7,55.5,98.7z M64.4,92.8c-1.6,0-2.9-1.3-2.9-2.9c0-1.6,1.3-2.9,2.9-2.9c1.6,0,2.9,1.3,2.9,2.9C67.3,91.5,66,92.8,64.4,92.8z"/>
+                    </svg>
+                </div>
+                <div class="text-center sm:text-right">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-pythonYellow/15 border border-pythonYellow/40 text-pythonYellow text-xs font-extrabold mb-1">
+                        إعداد وتصميم مشعل المالكي
+                    </div>
+                    <h1 class="text-base sm:text-xl font-extrabold text-white leading-tight">اختبار تفاعلي تجريبي بايثون</h1>
+                </div>
+            </div>
+
+            <!-- عداد الوقت -->
+            <div id="timer-badge" class="hidden items-center gap-2 bg-slate-800 border border-slate-600/80 px-4 py-1.5 rounded-full text-pythonYellow font-code text-sm shadow-inner shrink-0">
+                <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="timer-display">00:00</span>
+            </div>
+        </header>
+
+        <!-- شاشة البداية -->
+        <section id="start-screen" class="p-6 sm:p-10 fade-in">
+            <div class="text-center mb-8">
+                <p class="text-pythonYellow font-extrabold text-sm sm:text-base mb-2 tracking-wide">
+                    إعداد وتصميم مشعل المالكي
+                </p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">اختبار تفاعلي تجريبي بايثون</h2>
+                <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                    20 سؤالاً نظرياً دقيقاً موزعة على الوحدات التسع لدورة Python 101 في منصة سطر، مع تغذية راجعة فورية وتحليل لنسبة إتقانك لكل وحدة.
+                </p>
+            </div>
+
+            <!-- اختيار الوحدة أو جميع الوحدات -->
+            <div class="bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4 sm:p-5 mb-6">
+                <label for="module-filter" class="block text-sm font-bold text-pythonYellow mb-2.5">
+                    اختر نطاق الاختبار:
+                </label>
+                <select id="module-filter" class="w-full bg-slate-800 border border-slate-600 text-white rounded-xl px-4 py-3 text-sm sm:text-base focus:outline-none focus:border-pythonYellow transition cursor-pointer">
+                    <option value="all">جميع الوحدات (20 سؤالاً شاملاً)</option>
+                </select>
+            </div>
+
+            <!-- شبكة عرض الوحدات التسع -->
+            <div class="mb-8">
+                <h3 class="text-xs font-bold text-slate-400 mb-3">الوحدات المغطاة في الاختبار:</h3>
+                <div id="modules-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <!-- يتم حقن الوحدات عبر JavaScript -->
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button id="start-btn" class="w-full sm:w-auto px-12 py-4 bg-gradient-to-r from-pythonYellow to-pythonYellow-dark hover:from-pythonYellow-light hover:to-pythonYellow text-slate-950 font-extrabold text-lg rounded-2xl shadow-lg shadow-pythonYellow/20 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                    ابدأ الاختبار الآن
+                </button>
+            </div>
+        </section>
+
+        <!-- شاشة الأسئلة -->
+        <section id="quiz-screen" class="hidden p-6 sm:p-8 fade-in">
+            <!-- شريط التقدم والعداد -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between text-sm mb-2">
+                    <span id="question-counter" class="font-bold text-pythonYellow">السؤال 1 من 20</span>
+                    <span id="progress-percent" class="font-code text-xs text-slate-400">5%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                    <div id="progress-bar" class="h-full bg-gradient-to-l from-pythonYellow to-pythonBlue rounded-full transition-all duration-500 ease-out" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- بطاقة السؤال -->
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-5 sm:p-6 mb-6 shadow-inner">
+                <span id="question-category" class="inline-block text-xs font-bold px-3 py-1 rounded-lg bg-pythonBlue/25 text-pythonBlue-light border border-pythonBlue-light/30 mb-3"></span>
+                <div id="question-text" class="text-base sm:text-lg font-bold text-white leading-relaxed"></div>
+            </div>
+
+            <!-- خيارات الإجابة -->
+            <div id="options-container" class="grid grid-cols-1 gap-3 mb-6"></div>
+
+            <!-- صندوق التوضيح والتغذية الراجعة -->
+            <div id="explanation-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border fade-in">
+                <div class="flex items-start gap-3">
+                    <div id="explanation-icon" class="mt-0.5 shrink-0"></div>
+                    <div>
+                        <h4 id="explanation-title" class="font-bold text-sm sm:text-base mb-1"></h4>
+                        <p id="explanation-text" class="text-sm text-slate-200 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم -->
+            <div class="flex items-center justify-between gap-3">
+                <button id="quit-btn" class="px-4 py-2.5 text-sm text-slate-400 hover:text-white bg-slate-900/50 hover:bg-slate-700 border border-slate-700 rounded-xl transition cursor-pointer">
+                    إنهاء الاختبار
+                </button>
+                <button id="next-btn" class="hidden px-7 py-3 bg-pythonBlue hover:bg-pythonBlue-light text-white font-bold rounded-xl shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center gap-2">
+                    <span id="next-btn-text">السؤال التالي</span>
+                    <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- شاشة النتيجة النهائية -->
+        <section id="result-screen" class="hidden p-6 sm:p-10 fade-in">
+            <div class="text-center mb-8">
+                <div id="result-badge" class="inline-flex items-center justify-center w-20 h-20 rounded-full mb-4 border-4 shadow-xl">
+                    <span id="result-emoji" class="text-4xl">🏆</span>
+                </div>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">أداء رائع!</h2>
+                <p id="result-message" class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto"></p>
+            </div>
+
+            <!-- إحصائيات عامة -->
+            <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-8">
+                <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+                    <div class="text-xs text-slate-400 mb-1">الدرجة</div>
+                    <div id="score-value" class="text-lg sm:text-2xl font-extrabold text-pythonYellow font-code">0 / 20</div>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+                    <div class="text-xs text-slate-400 mb-1">النسبة المئوية</div>
+                    <div id="percent-value" class="text-lg sm:text-2xl font-extrabold text-emerald-400 font-code">0%</div>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-4 text-center">
+                    <div class="text-xs text-slate-400 mb-1">الوقت المستغرق</div>
+                    <div id="final-time-value" class="text-lg sm:text-2xl font-extrabold text-pythonBlue-light font-code">00:00</div>
+                </div>
+            </div>
+
+            <!-- تحليل الأداء لكل وحدة -->
+            <div class="bg-slate-900/60 border border-slate-700/80 rounded-2xl p-5 mb-8">
+                <h3 class="text-sm sm:text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-pythonYellow"></span>
+                    تحليل الأداء لكل وحدة
+                </h3>
+                <div id="module-breakdown" class="space-y-3"></div>
+            </div>
+
+            <!-- أزرار الإجراءات -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="review-btn" class="w-full sm:w-auto px-7 py-3.5 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl border border-slate-600 transition cursor-pointer">
+                    مراجعة جميع الإجابات
+                </button>
+                <button id="home-btn" class="w-full sm:w-auto px-7 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-600 transition cursor-pointer">
+                    تغيير الوحدة
+                </button>
+                <button id="restart-btn" class="w-full sm:w-auto px-8 py-3.5 bg-pythonYellow hover:bg-pythonYellow-light text-slate-950 font-extrabold rounded-xl shadow-lg transition cursor-pointer">
+                    إعادة الاختبار
+                </button>
+            </div>
+        </section>
+
+        <!-- شاشة مراجعة الإجابات -->
+        <section id="review-screen" class="hidden p-6 sm:p-8 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+                <h2 class="text-lg sm:text-xl font-bold text-white">مراجعة جميع الإجابات والشرح</h2>
+                <button id="back-to-result-btn" class="px-4 py-2 text-sm bg-slate-700 hover:bg-slate-600 text-white rounded-xl transition cursor-pointer">
+                    العودة للنتيجة
+                </button>
+            </div>
+            
+            <div id="review-list" class="space-y-4 max-h-[60vh] overflow-y-auto pl-2"></div>
+        </section>
+    </main>
+
+    <script>
+        // تعريف الوحدات التسع لدورة Python 101 في منصة سطر
+        const courseModules = [
+            { id: 1, title: "مقدمة في لغة Python", count: 2 },
+            { id: 2, title: "التعليقات | Comments", count: 2 },
+            { id: 3, title: "المتغيرات | Variables", count: 2 },
+            { id: 4, title: "المدخلات والمخرجات | Inputs and Outputs", count: 2 },
+            { id: 5, title: "أنواع البيانات والمعاملات", count: 3 },
+            { id: 6, title: "أنواع البيانات المتقدمة", count: 3 },
+            { id: 7, title: "الشروط | Condition", count: 2 },
+            { id: 8, title: "التكرار | Loops", count: 2 },
+            { id: 9, title: "الدوال | Functions", count: 2 }
+        ];
+
+        // بنك الأسئلة (20 سؤالاً نظرياً دقيقاً مطابقة للمحتوى المطلوب)
+        const allQuestions = [
+            // 1. مقدمة في لغة Python (سؤالان)
+            {
+                moduleId: 1,
+                category: "الوحدة 1: مقدمة في لغة Python",
+                question: "من هو مبتكر لغة البرمجة بايثون (<code>Python</code>)؟",
+                options: [
+                    "جيدو فان روسوم (Guido van Rossum)",
+                    "دينيس ريتشي (Dennis Ritchie)",
+                    "جيمس جوسلينج (James Gosling)",
+                    "بريندان آيك (Brendan Eich)"
+                ],
+                correct: 0,
+                explanation: "ابتكر جيدو فان روسوم لغة بايثون وبدأ العمل عليها في أواخر الثمانينيات، وتم إطلاقها عام 1991."
+            },
+            {
+                moduleId: 1,
+                category: "الوحدة 1: مقدمة في لغة Python",
+                question: "أي من الخصائص التالية تُعد من أبرز أسباب الإقبال على لغة بايثون؟",
+                options: [
+                    "بساطة قواعدها وقربها من اللغة البشرية",
+                    "أنها تعمل فقط على نظام تشغيل Windows",
+                    "تتطلب كتابة أكواد طويلة ومعقدة للمهام البسيطة",
+                    "أنها لغة منخفضة المستوى (Low-level)"
+                ],
+                correct: 0,
+                explanation: "تتميز بايثون بأنها لغة عالية المستوى وسهلة القراءة والتعلم، وتُستخدم في مجالات متنوعة مثل الويب والذكاء الاصطناعي."
+            },
+
+            // 2. التعليقات | Comments (سؤالان)
+            {
+                moduleId: 2,
+                category: "الوحدة 2: التعليقات | Comments",
+                question: "ما هو الرمز المستخدم لكتابة تعليق من سطر واحد في بايثون؟",
+                options: [
+                    "<code>//</code>",
+                    "<code>#</code>",
+                    "<code>/* */</code>",
+                    "<code>&lt;!-- --&gt;</code>"
+                ],
+                correct: 1,
+                explanation: "يُستخدم الرمز <code>#</code> في بداية التعليق أو بعد الكود لكتابة تعليق من سطر واحد يتجاهله مفسر بايثون."
+            },
+            {
+                moduleId: 2,
+                category: "الوحدة 2: التعليقات | Comments",
+                question: "ما هي الفائدة الأساسية من استخدام التعليقات داخل الكود البرمجي؟",
+                options: [
+                    "تسريع تنفيذ البرنامج",
+                    "توضيح وشرح الكود للمبرمجين وتسهيل صيانته",
+                    "حجز مساحة في الذاكرة للمتغيرات",
+                    "منع حدوث الأخطاء المنطقية تلقائياً"
+                ],
+                correct: 1,
+                explanation: "التعليقات لا تؤثر على تنفيذ البرنامج أو سرعته، بل تُستخدم لتوثيق الكود وشرحه للمبرمجين."
+            },
+
+            // 3. المتغيرات | Variables (سؤالان)
+            {
+                moduleId: 3,
+                category: "الوحدة 3: المتغيرات | Variables",
+                question: "أي من أسماء المتغيرات التالية يُعد اسماً صحيحاً في بايثون؟",
+                options: [
+                    "<code>2name</code>",
+                    "<code>my-name</code>",
+                    "<code>user_name</code>",
+                    "<code>class</code>"
+                ],
+                correct: 2,
+                explanation: "اسم المتغير لا يمكن أن يبدأ برقم أو يحتوي على شرطة (<code>-</code>) أو يكون كلمة محجوزة مثل <code>class</code>، لذا <code>user_name</code> هو الصحيح."
+            },
+            {
+                moduleId: 3,
+                category: "الوحدة 3: المتغيرات | Variables",
+                question: "كيف يتم إنشاء متغير وتعيين قيمة له في بايثون؟",
+                options: [
+                    "باستخدام علامة المساواة <code>=</code> مباشرة دون تحديد نوع البيانات",
+                    "بكتابة الكلمة المفتاحية <code>var</code> قبل الاسم",
+                    "بتحديد نوع البيانات مثل <code>int</code> أو <code>str</code> قبل الاسم إلزامياً",
+                    "بإنهاء السطر بفاصلة منقوطة <code>;</code> إلزامياً"
+                ],
+                correct: 0,
+                explanation: "بايثون لغة ديناميكية النوع؛ يكفي كتابة اسم المتغير متبوعاً بـ <code>=</code> والقيمة، مثل: <code>x = 10</code>."
+            },
+
+            // 4. المدخلات والمخرجات | Inputs and Outputs (سؤالان)
+            {
+                moduleId: 4,
+                category: "الوحدة 4: المدخلات والمخرجات",
+                question: "ما هي الدالة المستخدمة لطباعة المخرجات على الشاشة في بايثون؟",
+                options: [
+                    "<code>echo()</code>",
+                    "<code>console.log()</code>",
+                    "<code>print()</code>",
+                    "<code>output()</code>"
+                ],
+                correct: 2,
+                explanation: "تُستخدم الدالة <code>print()</code> لعرض النصوص والقيم على شاشة المخرجات."
+            },
+            {
+                moduleId: 4,
+                category: "الوحدة 4: المدخلات والمخرجات",
+                question: "ما نوع البيانات التي تُرجعها الدالة <code>input()</code> بشكل افتراضي في بايثون؟",
+                options: [
+                    "رقم صحيح (<code>int</code>)",
+                    "نص (<code>str</code>)",
+                    "رقم عشري (<code>float</code>)",
+                    "قيمة منطقية (<code>bool</code>)"
+                ],
+                correct: 1,
+                explanation: "الدالة <code>input()</code> تُرجع دائماً قيمة نصية (<code>str</code>)، ويجب تحويلها يدوياً باستخدام <code>int()</code> أو <code>float()</code> عند الحاجة للحساب."
+            },
+
+            // 5. أنواع البيانات والمعاملات | Data Types & Operators (3 أسئلة)
+            {
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات",
+                question: "أي من الخيارات التالية يُمثل قيمة من النوع العشري (<code>float</code>)؟",
+                options: [
+                    "<code>\"15.5\"</code>",
+                    "<code>15</code>",
+                    "<code>15.5</code>",
+                    "<code>True</code>"
+                ],
+                correct: 2,
+                explanation: "القيمة <code>15.5</code> رقم عشري (<code>float</code>)، بينما <code>\"15.5\"</code> نص (<code>str</code>) و <code>15</code> عدد صحيح (<code>int</code>)."
+            },
+            {
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات",
+                question: "ما هو ناتج العملية الحسابية <code>10 % 3</code> في بايثون؟",
+                options: [
+                    "<code>3</code>",
+                    "<code>1</code>",
+                    "<code>3.33</code>",
+                    "<code>0</code>"
+                ],
+                correct: 1,
+                explanation: "المعامل <code>%</code> يحسب باقي القسمة؛ قسمة 10 على 3 تساوي 3 والباقي <code>1</code>."
+            },
+            {
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات",
+                question: "ما هو المعامل المستخدم للتحقق من تساوي قيمتين في بايثون؟",
+                options: [
+                    "<code>=</code>",
+                    "<code>==</code>",
+                    "<code>!=</code>",
+                    "<code>===</code>"
+                ],
+                correct: 1,
+                explanation: "العلامة <code>=</code> تُستخدم للإسناد (Assign)، بينما <code>==</code> تُستخدم للمقارنة والتحقق من التساوي."
+            },
+
+            // 6. أنواع البيانات المتقدمة (3 أسئلة)
+            {
+                moduleId: 6,
+                category: "الوحدة 6: أنواع البيانات المتقدمة",
+                question: "أي من أنواع البيانات التالية يُعد غير قابل للتعديل (<code>Immutable</code>) بعد إنشائه؟",
+                options: [
+                    "<code>List</code>",
+                    "<code>Dictionary</code>",
+                    "<code>Tuple</code>",
+                    "جميع ما سبق"
+                ],
+                correct: 2,
+                explanation: "الـ <code>Tuple</code> تُعرف بالأقواس <code>()</code> ولا يمكن تعديل عناصرها أو إضافتها أو حذفها بعد الإنشاء."
+            },
+            {
+                moduleId: 6,
+                category: "الوحدة 6: أنواع البيانات المتقدمة",
+                question: "بأي أقواس تُعرّف القائمة (<code>List</code>) في بايثون؟",
+                options: [
+                    "<code>( )</code>",
+                    "<code>{ }</code>",
+                    "<code>[ ]</code>",
+                    "<code>&lt; &gt;</code>"
+                ],
+                correct: 2,
+                explanation: "تُعرّف القائمة <code>List</code> باستخدام الأقواس المربعة <code>[ ]</code> مثل: <code>numbers = [1, 2, 3]</code>."
+            },
+            {
+                moduleId: 6,
+                category: "الوحدة 6: أنواع البيانات المتقدمة",
+                question: "كيف يتم تخزين البيانات داخل القاموس (<code>Dictionary</code>) في بايثون؟",
+                options: [
+                    "على شكل أزواج من مفتاح وقيمة (<code>key: value</code>)",
+                    "على شكل قائمة من الأرقام فقط",
+                    "على شكل نصوص منفصلة بفواصل فقط",
+                    "بدون أي فهرسة أو مفاتيح"
+                ],
+                correct: 0,
+                explanation: "القاموس <code>Dictionary</code> يُعرّف بـ <code>{ }</code> ويخزن البيانات على هيئة أزواج مفتاح وقيمة (<code>key: value</code>)."
+            },
+
+            // 7. الشروط | Condition (سؤالان)
+            {
+                moduleId: 7,
+                category: "الوحدة 7: الشروط | Condition",
+                question: "ما هي الكلمة المفتاحية المستخدمة لاختبار شرط إضافي إذا لم يتحقق الشرط الأول (<code>if</code>)؟",
+                options: [
+                    "<code>else if</code>",
+                    "<code>elif</code>",
+                    "<code>elseif</code>",
+                    "<code>case</code>"
+                ],
+                correct: 1,
+                explanation: "تستخدم بايثون الكلمة المفتاحية المختصرة <code>elif</code> لكتابة الشروط البديلة المتعددة."
+            },
+            {
+                moduleId: 7,
+                category: "الوحدة 7: الشروط | Condition",
+                question: "على ماذا تعتمد بايثون لتحديد الكتلة البرمجية (<code>Code Block</code>) التابعة للشرط؟",
+                options: [
+                    "الأقواس المتعرجة <code>{ }</code>",
+                    "الكلمات <code>begin</code> و <code>end</code>",
+                    "المسافات البادئة (<code>Indentation</code>)",
+                    "الفاصلة المنقوطة <code>;</code>"
+                ],
+                correct: 2,
+                explanation: "تعتمد بايثون على المسافات البادئة (<code>Indentation</code>) لتحديد نطاق الأوامر داخل <code>if</code> و <code>elif</code> و <code>else</code>."
+            },
+
+            // 8. التكرار | Loops (سؤالان)
+            {
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops",
+                question: "أي حلقة تكرار تُستخدم عادةً للمرور على عناصر قائمة (<code>List</code>)؟",
+                options: [
+                    "<code>for loop</code>",
+                    "<code>if loop</code>",
+                    "<code>switch loop</code>",
+                    "<code>def loop</code>"
+                ],
+                correct: 0,
+                explanation: "تُعد حلقة <code>for</code> الأنسب والأكثر شيوعاً للمرور على عناصر القوائم أو النصوص أو النطاقات <code>range()</code>."
+            },
+            {
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops",
+                question: "متى تتوقف حلقة <code>while</code> عن التكرار؟",
+                options: [
+                    "عندما يصبح الشرط غير متحقق (<code>False</code>)",
+                    "بعد أول دورة دائماً",
+                    "عندما يصبح الشرط متحققاً (<code>True</code>)",
+                    "لا تتوقف أبداً"
+                ],
+                correct: 0,
+                explanation: "تستمر حلقة <code>while</code> في العمل طالما الشرط <code>True</code>، وتتوقف بمجرد أن يصبح الشرط <code>False</code> (أو باستخدام <code>break</code>)."
+            },
+
+            // 9. الدوال | Functions (سؤالان)
+            {
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions",
+                question: "ما هي الكلمة المفتاحية المستخدمة لتعريف دالة (<code>Function</code>) جديدة في بايثون؟",
+                options: [
+                    "<code>function</code>",
+                    "<code>func</code>",
+                    "<code>def</code>",
+                    "<code>define</code>"
+                ],
+                correct: 2,
+                explanation: "تُعرّف الدوال في بايثون باستخدام الكلمة المفتاحية <code>def</code> متبوعة باسم الدالة ثم القوسين <code>()</code>."
+            },
+            {
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions",
+                question: "ما هي الكلمة المفتاحية المستخدمة لإرجاع قيمة من داخل الدالة؟",
+                options: [
+                    "<code>print</code>",
+                    "<code>return</code>",
+                    "<code>output</code>",
+                    "<code>break</code>"
+                ],
+                correct: 1,
+                explanation: "تُستخدم <code>return</code> لإرجاع النتيجة من الدالة وإنهاء تنفيذها، بينما <code>print</code> تعرض القيمة على الشاشة فقط."
+            }
+        ];
+
+        // متغيرات حالة الاختبار
+        let activeQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let answered = false;
+
+        // عناصر الواجهة
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const reviewScreen = document.getElementById('review-screen');
+
+        const moduleFilter = document.getElementById('module-filter');
+        const modulesGrid = document.getElementById('modules-grid');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+        const quitBtn = document.getElementById('quit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const homeBtn = document.getElementById('home-btn');
+        const reviewBtn = document.getElementById('review-btn');
+        const backToResultBtn = document.getElementById('back-to-result-btn');
+
+        const timerBadge = document.getElementById('timer-badge');
+        const timerDisplay = document.getElementById('timer-display');
+        const questionCounter = document.getElementById('question-counter');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCategory = document.getElementById('question-category');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const explanationBox = document.getElementById('explanation-box');
+        const explanationIcon = document.getElementById('explanation-icon');
+        const explanationTitle = document.getElementById('explanation-title');
+        const explanationText = document.getElementById('explanation-text');
+
+        // تهيئة شاشة البداية وقائمة الوحدات
+        function initHome() {
+            courseModules.forEach(mod => {
+                const opt = document.createElement('option');
+                opt.value = mod.id;
+                opt.textContent = `الوحدة ${mod.id}: ${mod.title} (${mod.count} أسئلة)`;
+                moduleFilter.appendChild(opt);
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-900/50 border border-slate-700/70 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 shrink-0 rounded-lg bg-pythonBlue/25 text-pythonYellow text-xs font-bold flex items-center justify-center border border-pythonBlue-light/30">${mod.id}</span>
+                        <span class="text-xs font-semibold text-slate-200 truncate">${mod.title}</span>
+                    </div>
+                    <span class="text-[10px] font-code text-slate-400 shrink-0">${mod.count}س</span>
+                `;
+                modulesGrid.appendChild(card);
+            });
+        }
+
+        // تنسيق الوقت MM:SS
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const secs = (totalSeconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function startTimer() {
+            secondsElapsed = 0;
+            timerDisplay.textContent = "00:00";
+            timerBadge.classList.remove('hidden');
+            timerBadge.classList.add('flex');
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                timerDisplay.textContent = formatTime(secondsElapsed);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        // بدء الاختبار بناءً على الفلتر المختار
+        function startQuiz() {
+            const selectedValue = moduleFilter.value;
+            if (selectedValue === 'all') {
+                activeQuestions = [...allQuestions];
+            } else {
+                const modId = parseInt(selectedValue, 10);
+                activeQuestions = allQuestions.filter(q => q.moduleId === modId);
+            }
+
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            startTimer();
+            showQuestion();
+        }
+
+        // عرض السؤال الحالي
+        function showQuestion() {
+            answered = false;
+            const q = activeQuestions[currentQuestionIndex];
+            const total = activeQuestions.length;
+            const currentNum = currentQuestionIndex + 1;
+            const percent = Math.round((currentNum / total) * 100);
+
+            questionCounter.textContent = `السؤال ${currentNum} من ${total}`;
+            progressPercent.textContent = `${percent}%`;
+            progressBar.style.width = `${percent}%`;
+
+            questionCategory.textContent = q.category;
+            questionText.innerHTML = q.question;
+
+            explanationBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            nextBtnText.textContent = (currentNum === total) ? "عرض النتيجة النهائية" : "السؤال التالي";
+
+            optionsContainer.innerHTML = '';
+            const letters = ['أ', 'ب', 'ج', 'د'];
+
+            q.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-right p-4 rounded-xl bg-slate-900/60 border border-slate-600/80 hover:border-pythonYellow/70 hover:bg-slate-700/60 text-slate-100 transition flex items-center gap-3.5 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-bold text-sm text-pythonYellow">${letters[index]}</span>
+                    <span class="text-sm sm:text-base leading-relaxed flex-1">${optText}</span>
+                `;
+                btn.addEventListener('click', () => selectAnswer(index));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // معالجة اختيار الإجابة
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            answered = true;
+
+            const q = activeQuestions[currentQuestionIndex];
+            const isCorrect = (selectedIndex === q.correct);
+            const allButtons = optionsContainer.querySelectorAll('button');
+
+            userAnswers.push({
+                moduleId: q.moduleId,
+                category: q.category,
+                question: q.question,
+                options: q.options,
+                correct: q.correct,
+                selected: selectedIndex,
+                explanation: q.explanation,
+                isCorrect: isCorrect
+            });
+
+            if (isCorrect) score++;
+
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-pythonYellow/70', 'hover:bg-slate-700/60');
+
+                if (idx === q.correct) {
+                    btn.classList.remove('bg-slate-900/60', 'border-slate-600/80');
+                    btn.classList.add('bg-emerald-900/40', 'border-emerald-500', 'text-emerald-100');
+                    const badge = btn.querySelector('span');
+                    badge.classList.remove('bg-slate-800', 'border-slate-600', 'text-pythonYellow');
+                    badge.classList.add('bg-emerald-500', 'border-emerald-400', 'text-slate-950');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('bg-slate-900/60', 'border-slate-600/80');
+                    btn.classList.add('bg-rose-900/40', 'border-rose-500', 'text-rose-100');
+                    const badge = btn.querySelector('span');
+                    badge.classList.remove('bg-slate-800', 'border-slate-600', 'text-pythonYellow');
+                    badge.classList.add('bg-rose-500', 'border-rose-400', 'text-white');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            explanationBox.classList.remove('hidden', 'bg-emerald-900/25', 'border-emerald-500/50', 'bg-rose-900/25', 'border-rose-500/50');
+            if (isCorrect) {
+                explanationBox.classList.add('bg-emerald-900/25', 'border-emerald-500/50');
+                explanationIcon.innerHTML = `<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+                explanationTitle.className = "font-bold text-sm sm:text-base mb-1 text-emerald-400";
+                explanationTitle.textContent = "إجابة صحيحة! أحسنت";
+            } else {
+                explanationBox.classList.add('bg-rose-900/25', 'border-rose-500/50');
+                explanationIcon.innerHTML = `<svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+                explanationTitle.className = "font-bold text-sm sm:text-base mb-1 text-rose-400";
+                explanationTitle.textContent = "إجابة خاطئة! إليك التوضيح:";
+            }
+            explanationText.innerHTML = q.explanation;
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function handleNext() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < activeQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // عرض النتائج مع تحليل الأداء لكل وحدة
+        function showResults() {
+            stopTimer();
+            quizScreen.classList.add('hidden');
+            reviewScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const total = activeQuestions.length;
+            const percent = Math.round((score / total) * 100);
+
+            document.getElementById('score-value').textContent = `${score} / ${total}`;
+            document.getElementById('percent-value').textContent = `${percent}%`;
+            document.getElementById('final-time-value').textContent = formatTime(secondsElapsed);
+
+            const badge = document.getElementById('result-badge');
+            const emoji = document.getElementById('result-emoji');
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+
+            badge.className = "inline-flex items-center justify-center w-20 h-20 rounded-full mb-4 border-4 shadow-xl";
+
+            if (percent >= 90) {
+                badge.classList.add('bg-emerald-500/20', 'border-emerald-400');
+                emoji.textContent = "🏆";
+                title.textContent = "ممتاز! إتقان رائع";
+                message.textContent = "مستواك متميز جداً في منهج بايثون 101. أنت جاهز للانتقال إلى مشاريع وتحديات متقدمة!";
+            } else if (percent >= 75) {
+                badge.classList.add('bg-pythonBlue/30', 'border-pythonBlue-light');
+                emoji.textContent = "🌟";
+                title.textContent = "جيد جداً!";
+                message.textContent = "أداء قوي ومبشر. ألقِ نظرة على تحليل الوحدات بالأسفل لتقوية أي نقطة تحتاج لمراجعة.";
+            } else if (percent >= 50) {
+                badge.classList.add('bg-pythonYellow/20', 'border-pythonYellow');
+                emoji.textContent = "👍";
+                title.textContent = "جيد، تحتاج لبعض المراجعة";
+                message.textContent = "لديك أساس جيد، راجع الوحدات ذات النسبة المنخفضة في التحليل بالأسفل ثم أعد الاختبار.";
+            } else {
+                badge.classList.add('bg-rose-500/20', 'border-rose-400');
+                emoji.textContent = "📚";
+                title.textContent = "لا بأس، حاول مرة أخرى!";
+                message.textContent = "التعلم رحلة مستمرة. راجع جميع الإجابات بالأسفل لتثبيت المفاهيم الأساسية.";
+            }
+
+            const breakdownEl = document.getElementById('module-breakdown');
+            breakdownEl.innerHTML = '';
+
+            const statsByModule = {};
+            userAnswers.forEach(ans => {
+                if (!statsByModule[ans.moduleId]) {
+                    const modInfo = courseModules.find(m => m.id === ans.moduleId);
+                    statsByModule[ans.moduleId] = { title: modInfo.title, correct: 0, total: 0 };
+                }
+                statsByModule[ans.moduleId].total++;
+                if (ans.isCorrect) statsByModule[ans.moduleId].correct++;
+            });
+
+            Object.keys(statsByModule).sort((a, b) => a - b).forEach(modId => {
+                const stat = statsByModule[modId];
+                const pct = Math.round((stat.correct / stat.total) * 100);
+                let barColor = 'bg-emerald-500';
+                let textColor = 'text-emerald-400';
+                if (pct < 50) {
+                    barColor = 'bg-rose-500';
+                    textColor = 'text-rose-400';
+                } else if (pct < 100) {
+                    barColor = 'bg-pythonYellow';
+                    textColor = 'text-pythonYellow';
+                }
+
+                const row = document.createElement('div');
+                row.innerHTML = `
+                    <div class="flex items-center justify-between text-xs sm:text-sm mb-1">
+                        <span class="text-slate-200 font-semibold">الوحدة ${modId}: ${stat.title}</span>
+                        <span class="font-code ${textColor} font-bold">${stat.correct}/${stat.total} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                breakdownEl.appendChild(row);
+            });
+        }
+
+        function showReview() {
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.remove('hidden');
+
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            userAnswers.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `p-4 sm:p-5 rounded-2xl border ${item.isCorrect ? 'bg-emerald-950/30 border-emerald-700/60' : 'bg-rose-950/30 border-rose-700/60'}`;
+
+                const statusBadge = item.isCorrect
+                    ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">صحيحة</span>`
+                    : `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">خاطئة</span>`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs text-slate-400 font-bold">السؤال ${index + 1} • ${item.category}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="text-sm sm:text-base font-bold text-white mb-3 leading-relaxed">${item.question}</div>
+                    <div class="space-y-1.5 text-sm">
+                        <p class="${item.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                            <strong>إجابتك:</strong> ${item.options[item.selected]}
+                        </p>
+                        ${!item.isCorrect ? `<p class="text-emerald-300"><strong>الإجابة الصحيحة:</strong> ${item.options[item.correct]}</p>` : ''}
+                        <p class="text-slate-300 text-xs sm:text-sm pt-2 border-t border-slate-700/60 mt-2">
+                            <strong class="text-pythonYellow">التوضيح:</strong> ${item.explanation}
+                        </p>
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+        }
+
+        function goHome() {
+            stopTimer();
+            timerBadge.classList.add('hidden');
+            timerBadge.classList.remove('flex');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        // ربط الأحداث
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNext);
+        quitBtn.addEventListener('click', goHome);
+        homeBtn.addEventListener('click', goHome);
+        restartBtn.addEventListener('click', startQuiz);
+        reviewBtn.addEventListener('click', showReview);
+        backToResultBtn.addEventListener('click', () => {
+            reviewScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        });
+
+        // تشغيل التهيئة عند تحميل الصفحة
+        initHome();
+    </script>
+</body>
+</html>
+```
