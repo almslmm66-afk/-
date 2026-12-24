@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -53,6 +52,26 @@
             border-radius: 0.375rem;
             font-size: 0.9em;
             border: 1px solid rgba(255, 212, 59, 0.25);
+        }
+        pre {
+            direction: ltr;
+            unicode-bidi: isolate;
+            background-color: #020617;
+            border: 1px solid #334155;
+            border-radius: 0.85rem;
+            padding: 0.85rem 1rem;
+            overflow-x: auto;
+            margin-top: 0.65rem;
+            text-align: left;
+        }
+        pre code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            display: block;
         }
         .fade-in {
             animation: fadeIn 0.35s ease-out forwards;
@@ -120,18 +139,37 @@
                 </p>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">اختبار تفاعلي تجريبي بايثون</h2>
                 <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-                    20 سؤالاً نظرياً دقيقاً موزعة على الوحدات التسع لدورة Python 101 في منصة سطر، مع تغذية راجعة فورية وتحليل لنسبة إتقانك لكل وحدة.
+                    60 سؤالاً نظرياً وتطبيقياً (43 اختيار من متعدد + 17 صح وخطأ) موزعة على الوحدات التسع لدورة Python 101 في منصة سطر وأسئلة الملفات المرفقة، مع تغذية راجعة فورية وتحليل لنسبة إتقانك لكل وحدة.
                 </p>
             </div>
 
-            <!-- اختيار الوحدة أو جميع الوحدات -->
-            <div class="bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4 sm:p-5 mb-6">
-                <label for="module-filter" class="block text-sm font-bold text-pythonYellow mb-2.5">
-                    اختر نطاق الاختبار:
-                </label>
-                <select id="module-filter" class="w-full bg-slate-800 border border-slate-600 text-white rounded-xl px-4 py-3 text-sm sm:text-base focus:outline-none focus:border-pythonYellow transition cursor-pointer">
-                    <option value="all">جميع الوحدات (20 سؤالاً شاملاً)</option>
-                </select>
+            <!-- اختيار الوحدة ونوع السؤال -->
+            <div class="bg-slate-900/60 border border-slate-700/80 rounded-2xl p-4 sm:p-5 mb-6 space-y-4">
+                <div>
+                    <label for="module-filter" class="block text-sm font-bold text-pythonYellow mb-2">
+                        اختر الوحدة الدراسية:
+                    </label>
+                    <select id="module-filter" class="w-full bg-slate-800 border border-slate-600 text-white rounded-xl px-4 py-3 text-sm sm:text-base focus:outline-none focus:border-pythonYellow transition cursor-pointer">
+                        <option value="all">جميع الوحدات (60 سؤالاً شاملاً)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-pythonYellow mb-2">
+                        اختر نوع الأسئلة:
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" data-type="all" class="type-filter-btn px-4 py-2.5 rounded-xl border text-sm font-bold transition cursor-pointer bg-pythonBlue text-white border-pythonBlue-light shadow-md">
+                            الكل (60)
+                        </button>
+                        <button type="button" data-type="mcq" class="type-filter-btn px-4 py-2.5 rounded-xl border text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 border-slate-600 hover:border-pythonYellow/70">
+                            اختيار من متعدد (43)
+                        </button>
+                        <button type="button" data-type="tf" class="type-filter-btn px-4 py-2.5 rounded-xl border text-sm font-bold transition cursor-pointer bg-slate-800 text-slate-300 border-slate-600 hover:border-pythonYellow/70">
+                            صح وخطأ (17)
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- شبكة عرض الوحدات التسع -->
@@ -164,7 +202,10 @@
 
             <!-- بطاقة السؤال -->
             <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-5 sm:p-6 mb-6 shadow-inner">
-                <span id="question-category" class="inline-block text-xs font-bold px-3 py-1 rounded-lg bg-pythonBlue/25 text-pythonBlue-light border border-pythonBlue-light/30 mb-3"></span>
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span id="question-category" class="inline-block text-xs font-bold px-3 py-1 rounded-lg bg-pythonBlue/25 text-pythonBlue-light border border-pythonBlue-light/30"></span>
+                    <span id="question-type-badge" class="inline-block text-xs font-bold px-3 py-1 rounded-lg border"></span>
+                </div>
                 <div id="question-text" class="text-base sm:text-lg font-bold text-white leading-relaxed"></div>
             </div>
 
@@ -261,21 +302,22 @@
     <script>
         // تعريف الوحدات التسع لدورة Python 101 في منصة سطر
         const courseModules = [
-            { id: 1, title: "مقدمة في لغة Python", count: 2 },
-            { id: 2, title: "التعليقات | Comments", count: 2 },
-            { id: 3, title: "المتغيرات | Variables", count: 2 },
-            { id: 4, title: "المدخلات والمخرجات | Inputs and Outputs", count: 2 },
-            { id: 5, title: "أنواع البيانات والمعاملات", count: 3 },
-            { id: 6, title: "أنواع البيانات المتقدمة", count: 3 },
-            { id: 7, title: "الشروط | Condition", count: 2 },
-            { id: 8, title: "التكرار | Loops", count: 2 },
-            { id: 9, title: "الدوال | Functions", count: 2 }
+            { id: 1, title: "مقدمة في لغة Python", count: 3 },
+            { id: 2, title: "التعليقات | Comments", count: 4 },
+            { id: 3, title: "المتغيرات | Variables", count: 5 },
+            { id: 4, title: "المدخلات والمخرجات | Inputs and Outputs", count: 5 },
+            { id: 5, title: "أنواع البيانات والمعاملات", count: 8 },
+            { id: 6, title: "أنواع البيانات المتقدمة", count: 6 },
+            { id: 7, title: "الشروط | Condition", count: 5 },
+            { id: 8, title: "التكرار | Loops", count: 16 },
+            { id: 9, title: "الدوال | Functions", count: 8 }
         ];
 
-        // بنك الأسئلة (20 سؤالاً نظرياً دقيقاً مطابقة للمحتوى المطلوب)
+        // بنك الأسئلة (20 اختيار من متعدد + 10 صح وخطأ = 30 سؤالاً)
         const allQuestions = [
             // 1. مقدمة في لغة Python (سؤالان)
             {
+                type: "mcq",
                 moduleId: 1,
                 category: "الوحدة 1: مقدمة في لغة Python",
                 question: "من هو مبتكر لغة البرمجة بايثون (<code>Python</code>)؟",
@@ -289,6 +331,7 @@
                 explanation: "ابتكر جيدو فان روسوم لغة بايثون وبدأ العمل عليها في أواخر الثمانينيات، وتم إطلاقها عام 1991."
             },
             {
+                type: "mcq",
                 moduleId: 1,
                 category: "الوحدة 1: مقدمة في لغة Python",
                 question: "أي من الخصائص التالية تُعد من أبرز أسباب الإقبال على لغة بايثون؟",
@@ -304,6 +347,7 @@
 
             // 2. التعليقات | Comments (سؤالان)
             {
+                type: "mcq",
                 moduleId: 2,
                 category: "الوحدة 2: التعليقات | Comments",
                 question: "ما هو الرمز المستخدم لكتابة تعليق من سطر واحد في بايثون؟",
@@ -317,6 +361,7 @@
                 explanation: "يُستخدم الرمز <code>#</code> في بداية التعليق أو بعد الكود لكتابة تعليق من سطر واحد يتجاهله مفسر بايثون."
             },
             {
+                type: "mcq",
                 moduleId: 2,
                 category: "الوحدة 2: التعليقات | Comments",
                 question: "ما هي الفائدة الأساسية من استخدام التعليقات داخل الكود البرمجي؟",
@@ -332,6 +377,7 @@
 
             // 3. المتغيرات | Variables (سؤالان)
             {
+                type: "mcq",
                 moduleId: 3,
                 category: "الوحدة 3: المتغيرات | Variables",
                 question: "أي من أسماء المتغيرات التالية يُعد اسماً صحيحاً في بايثون؟",
@@ -345,6 +391,7 @@
                 explanation: "اسم المتغير لا يمكن أن يبدأ برقم أو يحتوي على شرطة (<code>-</code>) أو يكون كلمة محجوزة مثل <code>class</code>، لذا <code>user_name</code> هو الصحيح."
             },
             {
+                type: "mcq",
                 moduleId: 3,
                 category: "الوحدة 3: المتغيرات | Variables",
                 question: "كيف يتم إنشاء متغير وتعيين قيمة له في بايثون؟",
@@ -360,6 +407,7 @@
 
             // 4. المدخلات والمخرجات | Inputs and Outputs (سؤالان)
             {
+                type: "mcq",
                 moduleId: 4,
                 category: "الوحدة 4: المدخلات والمخرجات",
                 question: "ما هي الدالة المستخدمة لطباعة المخرجات على الشاشة في بايثون؟",
@@ -373,6 +421,7 @@
                 explanation: "تُستخدم الدالة <code>print()</code> لعرض النصوص والقيم على شاشة المخرجات."
             },
             {
+                type: "mcq",
                 moduleId: 4,
                 category: "الوحدة 4: المدخلات والمخرجات",
                 question: "ما نوع البيانات التي تُرجعها الدالة <code>input()</code> بشكل افتراضي في بايثون؟",
@@ -388,6 +437,7 @@
 
             // 5. أنواع البيانات والمعاملات | Data Types & Operators (3 أسئلة)
             {
+                type: "mcq",
                 moduleId: 5,
                 category: "الوحدة 5: أنواع البيانات والمعاملات",
                 question: "أي من الخيارات التالية يُمثل قيمة من النوع العشري (<code>float</code>)؟",
@@ -401,6 +451,7 @@
                 explanation: "القيمة <code>15.5</code> رقم عشري (<code>float</code>)، بينما <code>\"15.5\"</code> نص (<code>str</code>) و <code>15</code> عدد صحيح (<code>int</code>)."
             },
             {
+                type: "mcq",
                 moduleId: 5,
                 category: "الوحدة 5: أنواع البيانات والمعاملات",
                 question: "ما هو ناتج العملية الحسابية <code>10 % 3</code> في بايثون؟",
@@ -414,6 +465,7 @@
                 explanation: "المعامل <code>%</code> يحسب باقي القسمة؛ قسمة 10 على 3 تساوي 3 والباقي <code>1</code>."
             },
             {
+                type: "mcq",
                 moduleId: 5,
                 category: "الوحدة 5: أنواع البيانات والمعاملات",
                 question: "ما هو المعامل المستخدم للتحقق من تساوي قيمتين في بايثون؟",
@@ -429,6 +481,7 @@
 
             // 6. أنواع البيانات المتقدمة (3 أسئلة)
             {
+                type: "mcq",
                 moduleId: 6,
                 category: "الوحدة 6: أنواع البيانات المتقدمة",
                 question: "أي من أنواع البيانات التالية يُعد غير قابل للتعديل (<code>Immutable</code>) بعد إنشائه؟",
@@ -442,6 +495,7 @@
                 explanation: "الـ <code>Tuple</code> تُعرف بالأقواس <code>()</code> ولا يمكن تعديل عناصرها أو إضافتها أو حذفها بعد الإنشاء."
             },
             {
+                type: "mcq",
                 moduleId: 6,
                 category: "الوحدة 6: أنواع البيانات المتقدمة",
                 question: "بأي أقواس تُعرّف القائمة (<code>List</code>) في بايثون؟",
@@ -455,6 +509,7 @@
                 explanation: "تُعرّف القائمة <code>List</code> باستخدام الأقواس المربعة <code>[ ]</code> مثل: <code>numbers = [1, 2, 3]</code>."
             },
             {
+                type: "mcq",
                 moduleId: 6,
                 category: "الوحدة 6: أنواع البيانات المتقدمة",
                 question: "كيف يتم تخزين البيانات داخل القاموس (<code>Dictionary</code>) في بايثون؟",
@@ -470,6 +525,7 @@
 
             // 7. الشروط | Condition (سؤالان)
             {
+                type: "mcq",
                 moduleId: 7,
                 category: "الوحدة 7: الشروط | Condition",
                 question: "ما هي الكلمة المفتاحية المستخدمة لاختبار شرط إضافي إذا لم يتحقق الشرط الأول (<code>if</code>)؟",
@@ -483,6 +539,7 @@
                 explanation: "تستخدم بايثون الكلمة المفتاحية المختصرة <code>elif</code> لكتابة الشروط البديلة المتعددة."
             },
             {
+                type: "mcq",
                 moduleId: 7,
                 category: "الوحدة 7: الشروط | Condition",
                 question: "على ماذا تعتمد بايثون لتحديد الكتلة البرمجية (<code>Code Block</code>) التابعة للشرط؟",
@@ -498,6 +555,7 @@
 
             // 8. التكرار | Loops (سؤالان)
             {
+                type: "mcq",
                 moduleId: 8,
                 category: "الوحدة 8: التكرار | Loops",
                 question: "أي حلقة تكرار تُستخدم عادةً للمرور على عناصر قائمة (<code>List</code>)؟",
@@ -511,6 +569,7 @@
                 explanation: "تُعد حلقة <code>for</code> الأنسب والأكثر شيوعاً للمرور على عناصر القوائم أو النصوص أو النطاقات <code>range()</code>."
             },
             {
+                type: "mcq",
                 moduleId: 8,
                 category: "الوحدة 8: التكرار | Loops",
                 question: "متى تتوقف حلقة <code>while</code> عن التكرار؟",
@@ -526,6 +585,7 @@
 
             // 9. الدوال | Functions (سؤالان)
             {
+                type: "mcq",
                 moduleId: 9,
                 category: "الوحدة 9: الدوال | Functions",
                 question: "ما هي الكلمة المفتاحية المستخدمة لتعريف دالة (<code>Function</code>) جديدة في بايثون؟",
@@ -539,6 +599,7 @@
                 explanation: "تُعرّف الدوال في بايثون باستخدام الكلمة المفتاحية <code>def</code> متبوعة باسم الدالة ثم القوسين <code>()</code>."
             },
             {
+                type: "mcq",
                 moduleId: 9,
                 category: "الوحدة 9: الدوال | Functions",
                 question: "ما هي الكلمة المفتاحية المستخدمة لإرجاع قيمة من داخل الدالة؟",
@@ -550,10 +611,491 @@
                 ],
                 correct: 1,
                 explanation: "تُستخدم <code>return</code> لإرجاع النتيجة من الدالة وإنهاء تنفيذها، بينما <code>print</code> تعرض القيمة على الشاشة فقط."
+            },
+
+            // --- أسئلة صح وخطأ (10 أسئلة تغطي الوحدات التسع) ---
+            {
+                type: "tf",
+                moduleId: 1,
+                category: "الوحدة 1: مقدمة في لغة Python",
+                question: "لغة بايثون تُعد من لغات البرمجة عالية المستوى (<code>High-level</code>) وسهلة القراءة.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "نعم، لغة بايثون عالية المستوى وتتميز بقربها من اللغة الإنجليزية وبساطة قواعدها."
+            },
+            {
+                type: "tf",
+                moduleId: 2,
+                category: "الوحدة 2: التعليقات | Comments",
+                question: "يتجاهل مفسر بايثون الأسطر التي تبدأ بالرمز <code>#</code> أثناء تنفيذ البرنامج.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "نعم، يُستخدم الرمز <code>#</code> لكتابة التعليقات، ويتجاهلها المفسر تماماً عند تشغيل الكود."
+            },
+            {
+                type: "tf",
+                moduleId: 3,
+                category: "الوحدة 3: المتغيرات | Variables",
+                question: "يمكن أن يبدأ اسم المتغير في بايثون برقم، مثل: <code>1name = \"Ali\"</code>.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ لا يُسمح في بايثون أن يبدأ اسم المتغير برقم، بل يجب أن يبدأ بحرف أو شرطة سفلية <code>_</code>."
+            },
+            {
+                type: "tf",
+                moduleId: 4,
+                category: "الوحدة 4: المدخلات والمخرجات",
+                question: "تُرجع الدالة <code>input()</code> البيانات دائماً كعدد صحيح (<code>int</code>) إذا أدخل المستخدم رقماً.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ تُرجع الدالة <code>input()</code> المدخلات دائماً كنص (<code>str</code>)، ويجب تحويلها بـ <code>int()</code> أو <code>float()</code> عند الحاجة."
+            },
+            {
+                type: "tf",
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات",
+                question: "ناتج المقارنة <code>(5 == \"5\")</code> في بايثون هو <code>True</code>.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ لأن <code>5</code> عدد صحيح (<code>int</code>) بينما <code>\"5\"</code> نص (<code>str</code>)، والنتيجة هي <code>False</code>."
+            },
+            {
+                type: "tf",
+                moduleId: 6,
+                category: "الوحدة 6: أنواع البيانات المتقدمة",
+                question: "يمكن تعديل عناصر الـ <code>Tuple</code> أو إضافة عناصر جديدة إليها بعد إنشائها.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ الـ <code>Tuple</code> غير قابلة للتعديل (<code>Immutable</code>) بعد إنشائها، عكس القائمة <code>List</code>."
+            },
+            {
+                type: "tf",
+                moduleId: 6,
+                category: "الوحدة 6: أنواع البيانات المتقدمة",
+                question: "تُستخدم الأقواس المربعة <code>[ ]</code> لتعريف القائمة (<code>List</code>) في بايثون.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ تُعرّف القوائم في بايثون باستخدام الأقواس المربعة <code>[ ]</code>."
+            },
+            {
+                type: "tf",
+                moduleId: 7,
+                category: "الوحدة 7: الشروط | Condition",
+                question: "تعتمد بايثون على الأقواس المتعرجة <code>{ }</code> لتحديد الكتلة البرمجية التابعة للشرط <code>if</code>.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ تعتمد بايثون على المسافات البادئة (<code>Indentation</code>) بدلاً من الأقواس المتعرجة."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops",
+                question: "تستمر حلقة <code>while</code> في التكرار طالما أن الشرط المحدد لها يُقيّم بـ <code>True</code>.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ وتنتهي الحلقة بمجرد أن يصبح الشرط <code>False</code> أو عند استخدام <code>break</code>."
+            },
+            {
+                type: "tf",
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions",
+                question: "تُستخدم الكلمة المفتاحية <code>return</code> لإنهاء الدالة وإرجاع قيمة منها إلى مكان استدعائها.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ تقوم <code>return</code> بإرجاع القيمة الناتجة وإنهاء تنفيذ الدالة فوراً."
+            },
+
+            // --- أسئلة إضافية من ملف PY101.pdf (Q3-10) ---
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "ما هي مخرجات الأمر التالي؟<pre><code>i = 1\nwhile i &lt;= 2:\n    print(i)\n    i += 2</code></pre>",
+                options: [
+                    "1 و 2",
+                    "2 و 1",
+                    "2",
+                    "1"
+                ],
+                correct: 3,
+                explanation: "تبدأ الحلقة بـ <code>i = 1</code> وتطبع <code>1</code>، ثم تزداد القيمة بمقدار 2 فتصبح <code>i = 3</code>، وبذلك يصبح الشرط <code>i &lt;= 2</code> غير متحقق فتتوقف الحلقة."
+            },
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "أي من الخيارات التالية يمثل الطريقة الصحيحة لكتابة <code>while loop</code> يقوم بطباعة الأرقام من 1 إلى 10؟",
+                options: [
+                    "<pre class='m-0 py-1.5 px-2.5'><code>i = 1\nwhile i &lt;= 10:\n    print(i)\n    i = i + 1</code></pre>",
+                    "<pre class='m-0 py-1.5 px-2.5'><code>i = 1\nwhile i &lt;= 10\n    print(i)\n    i = i + 1</code></pre>",
+                    "<pre class='m-0 py-1.5 px-2.5'><code>i = 1\nwhile i &lt;= 10:\n    i = i + 1\n    print(i)</code></pre>",
+                    "<pre class='m-0 py-1.5 px-2.5'><code>i = 1\nwhile i &lt;= 10:\n    print(i)\n    i = i + 2</code></pre>"
+                ],
+                correct: 0,
+                explanation: "الخيار الأول صحيح نحوياً ومنطقياً؛ أما الثاني فينقصه النقطتان <code>:</code>، والثالث يطبع من 2 إلى 11، والرابع يطبع الأرقام الفردية فقط."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "عند استخدام <code>while loop</code> فإنه في حال لم يتحقق الشرط فسيتم تنفيذ الأمر مرة واحدة فقط.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ لأن حلقة <code>while</code> تفحص الشرط أولاً قبل الدخول للحلقة، فإذا كان الشرط غير متحقق من البداية فلن يُنفذ الأمر إطلاقاً."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "في التكرار <code>while</code>، لا يُمكن للأوامر البرمجية أن تتكرر في حال عدم تحقق الشرط.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ طالما أن الشرط غير متحقق (<code>False</code>) فلن تتكرر الأوامر داخل حلقة <code>while</code>."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "لا يمكن عمل تكرار منتهي باستخدام جملة <code>for</code>.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ جملة <code>for</code> تُستخدم أساساً لعمل تكرار منتهٍ ومحدد العدد (مثل المرور على قائمة أو نطاق <code>range()</code>)."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "عملية التكرار هي عملية تكرار أمر برمجي أو مجموعة من الأوامر البرمجية عدد معين من المرات.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ هذا هو التعريف الأساسي لمفهوم التكرار (Loops) في البرمجة."
+            },
+            {
+                type: "mcq",
+                moduleId: 7,
+                category: "الوحدة 7: الشروط | Condition (PY101)",
+                question: "في حال أردنا تنفيذ أمر برمجي مُعيّن عند عدم تحقق الشرط، فإننا نستعين بـ:",
+                options: [
+                    "<code>else</code>",
+                    "<code>if</code>",
+                    "<code>for</code>",
+                    "<code>while</code>"
+                ],
+                correct: 0,
+                explanation: "تُستخدم الكلمة المفتاحية <code>else</code> لتنفيذ الأوامر البديلة عندما تكون نتيجة الشرط <code>if</code> غير متحققة (<code>False</code>)."
+            },
+            {
+                type: "tf",
+                moduleId: 7,
+                category: "الوحدة 7: الشروط | Condition (PY101)",
+                question: "في الجملة الشرطية، يُمكن كتابة أمر برمجي واحد فقط.",
+                options: ["صح", "خطأ"],
+                correct: 1,
+                explanation: "خطأ؛ يمكن كتابة أي عدد من الأوامر البرمجية داخل الجملة الشرطية طالما تشترك في نفس المسافة البادئة (<code>Indentation</code>)."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "عند الفشل في بناء تكرار صحيح قد يحدث بسبب ذلك تكرار غير منتهي (<code>Infinite Loop</code>).",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ نسيان تحديث المتغير أو وضع شرط يظل دائماً <code>True</code> يؤدي إلى حلقة لا نهائية."
+            },
+            {
+                type: "tf",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY101)",
+                question: "الكود التالي صحيح برمجياً في بايثون:<pre><code>x = [1, 2, 3]\nfor x in x:\n    print(x)</code></pre>",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ الكود يعمل بدون أخطاء ويطبع <code>1</code> ثم <code>2</code> ثم <code>3</code>، ورغم أنه غير مستحسن تسمية متغير التكرار بنفس اسم القائمة إلا أنه صحيح نحوياً في بايثون."
+            },
+
+            // --- أسئلة إضافية من ملف PY102.pdf (Q2-5) ---
+            {
+                type: "tf",
+                moduleId: 6,
+                category: "الوحدة 6: أنواع البيانات المتقدمة (PY102)",
+                question: "المصفوفة (القائمة <code>List</code>) هي متغير متطور نستطيع إسناد أكثر من قيمة له.",
+                options: ["صح", "خطأ"],
+                correct: 0,
+                explanation: "صح؛ القائمة تتيح تخزين عدة قيم داخل متغير واحد مرتبة ومفهرسة."
+            },
+            {
+                type: "mcq",
+                moduleId: 3,
+                category: "الوحدة 3: المتغيرات | Variables (PY102)",
+                question: "ما هي مخرجات البرنامج التالي؟<pre><code>x, y = 1, 2\nx, y = y, x\nprint(x, y)</code></pre>",
+                options: [
+                    "<code>2 1</code>",
+                    "<code>1 2</code>",
+                    "<code>2 2</code>",
+                    "<code>1 1</code>"
+                ],
+                correct: 0,
+                explanation: "تسمح بايثون بتبديل قيم المتغيرات في سطر واحد، فتصبح قيمة <code>x</code> هي <code>2</code> وقيمة <code>y</code> هي <code>1</code>."
+            },
+            {
+                type: "mcq",
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات (PY102)",
+                question: "ما هي مخرجات البرنامج التالي؟<pre><code>x = 1\nx = x + 2.5\nprint(x)</code></pre>",
+                options: [
+                    "<code>3.5</code>",
+                    "<code>3</code>",
+                    "<code>2.5</code>",
+                    "<code>1</code>"
+                ],
+                correct: 0,
+                explanation: "عند جمع عدد صحيح (<code>1</code>) مع عدد عشري (<code>2.5</code>) يكون الناتج عدداً عشرياً هو <code>3.5</code>."
+            },
+            {
+                type: "mcq",
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات (PY102)",
+                question: "عامل المقارنة \"أقل من أو يساوي\" في بايثون هو:",
+                options: [
+                    "<code>&lt;=</code>",
+                    "<code>&lt;&lt;</code>",
+                    "<code>!=</code>",
+                    "<code>&gt;=</code>"
+                ],
+                correct: 0,
+                explanation: "يُكتب عامل \"أقل من أو يساوي\" على شكل <code>&lt;=</code>، بينما <code>&gt;=</code> يعني \"أكبر من أو يساوي\"."
+            },
+            {
+                type: "mcq",
+                moduleId: 2,
+                category: "الوحدة 2: التعليقات | Comments (PY102)",
+                question: "أي من التالي طريقة صحيحة لكتابة تعليق في لغة البايثون؟",
+                options: [
+                    "<code>#comment</code>",
+                    "<code>// comment</code>",
+                    "<code>/* comment</code>",
+                    "<code>$$ comment</code>"
+                ],
+                correct: 0,
+                explanation: "في لغة بايثون تبدأ التعليقات أحادية السطر دائماً بالرمز <code>#</code>."
+            },
+            {
+                type: "mcq",
+                moduleId: 4,
+                category: "الوحدة 4: المدخلات والمخرجات (PY102)",
+                question: "لطباعة المخرجات نستطيع استخدام الدالة:",
+                options: [
+                    "<code>print()</code>",
+                    "<code>input()</code>",
+                    "<code>eval()</code>",
+                    "<code>random.randint()</code>"
+                ],
+                correct: 0,
+                explanation: "الدالة <code>print()</code> هي الدالة المخصصة لطباعة النصوص والبيانات على شاشة المخرجات."
+            },
+            {
+                type: "mcq",
+                moduleId: 3,
+                category: "الوحدة 3: المتغيرات | Variables (PY102)",
+                question: "ما هي مخرجات البرنامج التالي؟<pre><code>x = 0\nx = x + 1\nx = x + 2\nprint(\"x is\", x)</code></pre>",
+                options: [
+                    "<code>x is 3</code>",
+                    "<code>x is 2</code>",
+                    "<code>x is 0</code>",
+                    "<code>x is 1</code>"
+                ],
+                correct: 0,
+                explanation: "تبدأ قيمة <code>x</code> بـ <code>0</code>، ثم تصبح <code>1</code>، ثم <code>3</code>، فتطبع الدالة <code>x is 3</code>."
+            },
+            {
+                type: "mcq",
+                moduleId: 4,
+                category: "الوحدة 4: المدخلات والمخرجات (PY102)",
+                question: "دالة تُستخدم لقراءة نص فقط من المستخدم:",
+                options: [
+                    "<code>input(\"Enter a string\")</code>",
+                    "<code>enter(\"Enter a string\")</code>",
+                    "<code>eval(enter(\"Enter a string\"))</code>",
+                    "<code>inputeval(\"Enter a string\")</code>"
+                ],
+                correct: 0,
+                explanation: "تُستخدم الدالة <code>input()</code> لقراءة مدخلات المستخدم وتُرجعها دائماً على شكل نص (<code>str</code>)."
+            },
+            {
+                type: "mcq",
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات (PY102)",
+                question: "عامل المقارنة المتساوي في بايثون هو:",
+                options: [
+                    "<code>=</code>",
+                    "<code>==</code>",
+                    "<code>&lt;&gt;</code>",
+                    "<code>!=</code>"
+                ],
+                correct: 1,
+                explanation: "يُستخدم <code>==</code> للمقارنة بين قيمتين والتحقق من تساويهما، بينما <code>=</code> للإسناد فقط."
+            },
+            {
+                type: "mcq",
+                moduleId: 5,
+                category: "الوحدة 5: أنواع البيانات والمعاملات (PY102)",
+                question: "ما هي مخرجات البرنامج التالي؟<pre><code>x = 1\nx = 2 * x + 1\nprint(x)</code></pre>",
+                options: [
+                    "<code>3</code>",
+                    "<code>2</code>",
+                    "<code>1</code>",
+                    "<code>0</code>"
+                ],
+                correct: 0,
+                explanation: "بتعويض قيمة <code>x = 1</code> في المعادلة <code>2 * 1 + 1</code> يكون الناتج هو <code>3</code>."
+            },
+
+            // --- أسئلة إضافية من ملف PY103.pdf (Q4-5) ---
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY103)",
+                question: "أي عبارة تُستخدم للخروج تماماً من الحلقة التكرارية؟",
+                options: [
+                    "<code>break</code>",
+                    "<code>continue</code>",
+                    "<code>pass</code>",
+                    "<code>exit</code>"
+                ],
+                correct: 0,
+                explanation: "تقوم عبارة <code>break</code> بإيقاف الحلقة التكرارية والخروج منها فوراً."
+            },
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY103)",
+                question: "ما هي الوظيفة الأساسية لـ <code>continue</code> في حلقة بايثون؟",
+                options: [
+                    "إيقاف الحلقة نهائياً",
+                    "تخطي التكرار الحالي والانتقال للتكرار التالي",
+                    "إعادة تشغيل الحلقة من البداية",
+                    "لا شيء مما سبق"
+                ],
+                correct: 1,
+                explanation: "تتجاوز <code>continue</code> بقية الأوامر في الدورة الحالية وتنتقل مباشرة إلى الدورة التالية في الحلقة."
+            },
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY103)",
+                question: "أي مما يلي يُستخدم لتكرار كتلة من الكود طالما أن الشرط صحيح؟",
+                options: [
+                    "<code>for</code>",
+                    "<code>if</code>",
+                    "<code>while</code>",
+                    "<code>do-while</code>"
+                ],
+                correct: 2,
+                explanation: "تستمر حلقة <code>while</code> في تنفيذ الأوامر بداخلها طالما كان الشرط متحققاً (<code>True</code>)."
+            },
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY103)",
+                question: "أي من التالي تعتبر جملة تكرار؟",
+                options: [
+                    "<code>if</code>",
+                    "<code>for</code>",
+                    "<code>continue</code>",
+                    "<code>break</code>"
+                ],
+                correct: 1,
+                explanation: "جملة <code>for</code> هي إحدى جمل التكرار الأساسية في بايثون، بينما <code>if</code> شرطية."
+            },
+            {
+                type: "mcq",
+                moduleId: 8,
+                category: "الوحدة 8: التكرار | Loops (PY103)",
+                question: "تكرار طالما الشرط صحيح:",
+                options: [
+                    "<code>for</code>",
+                    "<code>pass</code>",
+                    "<code>while</code>",
+                    "<code>continue</code>"
+                ],
+                correct: 2,
+                explanation: "هذا هو الوصف المباشر لحلقة <code>while</code> في لغة بايثون."
+            },
+
+            // --- أسئلة إضافية من ملف PY104.pdf (Q5-5) ---
+            {
+                type: "mcq",
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions (PY104)",
+                question: "أي من العبارات التالية تصف بشكل صحيح فائدة <code>def</code> في بايثون؟",
+                options: [
+                    "تستخدم لإنشاء متغير عمومي جديد",
+                    "تستخدم لتعريف دالة جديدة، ويتم تنفيذ الكود الموجود بداخلها فوراً عند التعريف",
+                    "تستخدم لتعريف دالة جديدة، ولا يتم تنفيذ الكود الموجود بداخلها إلا عند استدعاء الدالة",
+                    "تستخدم لإنهاء تنفيذ الدالة وإرجاع قيمة"
+                ],
+                correct: 2,
+                explanation: "تُستخدم الكلمة المفتاحية <code>def</code> لتعريف الدالة وحفظ أوامرها، ولا يُنفذ ما بداخلها إلا عند استدعائها باسمها."
+            },
+            {
+                type: "mcq",
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions (PY104)",
+                question: "أي من الخيارات التالية هو استدعاء صحيح لدالة اسمها <code>greet</code>؟",
+                options: [
+                    "<code>call greet()</code>",
+                    "<code>greet()</code>",
+                    "<code>run greet()</code>",
+                    "<code>execute greet()</code>"
+                ],
+                correct: 1,
+                explanation: "لاستدعاء أي دالة في بايثون نكتب اسمها متبوعاً بأقواس دائرية <code>()</code> مباشرة."
+            },
+            {
+                type: "mcq",
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions (PY104)",
+                question: "أي من التالي هو تعريف صحيح لدالة تستقبل معامل واحد؟",
+                options: [
+                    "<code>def my_func:</code>",
+                    "<code>def my_func():</code>",
+                    "<code>def my_func[x]:</code>",
+                    "<code>def my_func(x):</code>"
+                ],
+                correct: 3,
+                explanation: "يتم تعريف معاملات الدالة داخل الأقواس الدائرية <code>()</code> متبوعة بنقطتين رأسيتين <code>:</code>."
+            },
+            {
+                type: "mcq",
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions (PY104)",
+                question: "ما هو المطلوب لاستدعاء دالة؟",
+                options: [
+                    "اسم الدالة متبوعاً بـ <code>()</code>",
+                    "اسم الدالة متبوعاً بـ <code>[]</code>",
+                    "اسم الدالة متبوعاً بـ <code>{}</code>",
+                    "اسم الدالة فقط"
+                ],
+                correct: 0,
+                explanation: "الأقواس الدائرية <code>()</code> بعد اسم الدالة هي التي تُنفذ استدعاء الدالة في بايثون."
+            },
+            {
+                type: "mcq",
+                moduleId: 9,
+                category: "الوحدة 9: الدوال | Functions (PY104)",
+                question: "أي من هذه الدوال مضمنة (<code>built-in</code>) في بايثون؟",
+                options: [
+                    "<code>add()</code>",
+                    "<code>print()</code>",
+                    "<code>calculate()</code>",
+                    "<code>my_func()</code>"
+                ],
+                correct: 1,
+                explanation: "الدالة <code>print()</code> جاهزة ومضمنة داخل لغة بايثون دون الحاجة لتعريفها مسبقاً."
             }
         ];
 
         // متغيرات حالة الاختبار
+        let selectedType = 'all';
         let activeQuestions = [];
         let currentQuestionIndex = 0;
         let score = 0;
@@ -569,6 +1111,7 @@
         const reviewScreen = document.getElementById('review-screen');
 
         const moduleFilter = document.getElementById('module-filter');
+        const typeFilterBtns = document.querySelectorAll('.type-filter-btn');
         const modulesGrid = document.getElementById('modules-grid');
         const startBtn = document.getElementById('start-btn');
         const nextBtn = document.getElementById('next-btn');
@@ -585,6 +1128,7 @@
         const progressPercent = document.getElementById('progress-percent');
         const progressBar = document.getElementById('progress-bar');
         const questionCategory = document.getElementById('question-category');
+        const questionTypeBadge = document.getElementById('question-type-badge');
         const questionText = document.getElementById('question-text');
         const optionsContainer = document.getElementById('options-container');
         const explanationBox = document.getElementById('explanation-box');
@@ -611,6 +1155,19 @@
                 `;
                 modulesGrid.appendChild(card);
             });
+
+            // تفعيل أزرار تصفية نوع السؤال
+            typeFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedType = btn.dataset.type;
+                    typeFilterBtns.forEach(b => {
+                        b.classList.remove('bg-pythonBlue', 'text-white', 'border-pythonBlue-light', 'shadow-md');
+                        b.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-600');
+                    });
+                    btn.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-600');
+                    btn.classList.add('bg-pythonBlue', 'text-white', 'border-pythonBlue-light', 'shadow-md');
+                });
+            });
         }
 
         // تنسيق الوقت MM:SS
@@ -625,7 +1182,7 @@
             timerDisplay.textContent = "00:00";
             timerBadge.classList.remove('hidden');
             timerBadge.classList.add('flex');
-            clearInterval(timerInterval);
+            if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(() => {
                 secondsElapsed++;
                 timerDisplay.textContent = formatTime(secondsElapsed);
@@ -633,17 +1190,23 @@
         }
 
         function stopTimer() {
-            clearInterval(timerInterval);
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
         }
 
-        // بدء الاختبار بناءً على الفلتر المختار
+        // بدء الاختبار بناءً على الوحدة ونوع السؤال المختار
         function startQuiz() {
-            const selectedValue = moduleFilter.value;
-            if (selectedValue === 'all') {
+            const selectedModule = moduleFilter.value;
+            activeQuestions = allQuestions.filter(q => {
+                const matchModule = (selectedModule === 'all') || (q.moduleId === parseInt(selectedModule, 10));
+                const matchType = (selectedType === 'all') || (q.type === selectedType);
+                return matchModule && matchType;
+            });
+
+            if (activeQuestions.length === 0) {
                 activeQuestions = [...allQuestions];
-            } else {
-                const modId = parseInt(selectedValue, 10);
-                activeQuestions = allQuestions.filter(q => q.moduleId === modId);
             }
 
             currentQuestionIndex = 0;
@@ -674,23 +1237,57 @@
             questionCategory.textContent = q.category;
             questionText.innerHTML = q.question;
 
+            // شارة نوع السؤال (صح أو خطأ / اختيار من متعدد)
+            if (q.type === 'tf') {
+                questionTypeBadge.textContent = "صح أو خطأ";
+                questionTypeBadge.className = "inline-block text-xs font-bold px-3 py-1 rounded-lg border bg-pythonYellow/15 text-pythonYellow border-pythonYellow/40";
+            } else {
+                questionTypeBadge.textContent = "اختيار من متعدد";
+                questionTypeBadge.className = "inline-block text-xs font-bold px-3 py-1 rounded-lg border bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+            }
+
             explanationBox.classList.add('hidden');
             nextBtn.classList.add('hidden');
             nextBtnText.textContent = (currentNum === total) ? "عرض النتيجة النهائية" : "السؤال التالي";
 
             optionsContainer.innerHTML = '';
-            const letters = ['أ', 'ب', 'ج', 'د'];
 
-            q.options.forEach((optText, index) => {
-                const btn = document.createElement('button');
-                btn.className = "option-btn w-full text-right p-4 rounded-xl bg-slate-900/60 border border-slate-600/80 hover:border-pythonYellow/70 hover:bg-slate-700/60 text-slate-100 transition flex items-center gap-3.5 cursor-pointer";
-                btn.innerHTML = `
-                    <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-bold text-sm text-pythonYellow">${letters[index]}</span>
-                    <span class="text-sm sm:text-base leading-relaxed flex-1">${optText}</span>
-                `;
-                btn.addEventListener('click', () => selectAnswer(index));
-                optionsContainer.appendChild(btn);
-            });
+            if (q.type === 'tf') {
+                // تصميم بطاقتين متجاورتين لأسئلة صح وخطأ
+                optionsContainer.className = "grid grid-cols-2 gap-4 mb-6";
+                q.options.forEach((optText, index) => {
+                    const isTrue = index === 0;
+                    const btn = document.createElement('button');
+                    btn.className = "option-btn p-6 sm:p-8 rounded-2xl bg-slate-900/60 border-2 border-slate-600/80 hover:border-pythonYellow/80 hover:bg-slate-700/60 text-white transition flex flex-col items-center justify-center gap-3 cursor-pointer";
+                    const iconSvg = isTrue
+                        ? `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`
+                        : `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                    const iconBg = isTrue
+                        ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                        : "bg-rose-500/20 text-rose-400 border-rose-500/40";
+
+                    btn.innerHTML = `
+                        <span class="w-14 h-14 rounded-2xl border flex items-center justify-center ${iconBg}">${iconSvg}</span>
+                        <span class="text-lg sm:text-xl font-extrabold">${optText}</span>
+                    `;
+                    btn.addEventListener('click', () => selectAnswer(index));
+                    optionsContainer.appendChild(btn);
+                });
+            } else {
+                // تصميم قائمة عمودية لأسئلة الاختيار من متعدد
+                optionsContainer.className = "grid grid-cols-1 gap-3 mb-6";
+                const letters = ['أ', 'ب', 'ج', 'د'];
+                q.options.forEach((optText, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-btn w-full text-right p-4 rounded-xl bg-slate-900/60 border border-slate-600/80 hover:border-pythonYellow/70 hover:bg-slate-700/60 text-slate-100 transition flex items-center gap-3.5 cursor-pointer";
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center font-bold text-sm text-pythonYellow">${letters[index]}</span>
+                        <span class="text-sm sm:text-base leading-relaxed flex-1">${optText}</span>
+                    `;
+                    btn.addEventListener('click', () => selectAnswer(index));
+                    optionsContainer.appendChild(btn);
+                });
+            }
         }
 
         // معالجة اختيار الإجابة
@@ -907,4 +1504,3 @@
     </script>
 </body>
 </html>
-
